@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>PricePilot — Business Pricing Calculator</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf1;--navy:#101827;--accent:#315efb;--accent2:#eaf0ff;--green:#12805c;--greenbg:#e8f7f0;--red:#c04444;--shadow:0 12px 35px rgba(20,35,65,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.topbar{background:var(--navy);color:#fff;padding:17px max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.4px;font-size:18px}.logo{width:36px;height:36px;border-radius:11px;background:#315efb;display:grid;place-items:center;font-size:19px}
+.topnote{font-size:12px;color:#b8c3d5}
+main{max-width:1180px;margin:32px auto;padding:0 20px 55px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:23px}.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:800;color:var(--accent)}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.2px;margin:5px 0 6px}.intro p{color:var(--muted);margin:0}.currency{background:#fff;border:1px solid var(--line);padding:10px 13px;border-radius:11px;color:var(--ink);font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:20px;align-items:start}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:19px 21px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:16px;margin:0}.step{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent2);padding:5px 9px;border-radius:20px}
+.fields{padding:20px 21px;display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#4d596d;margin-bottom:7px}.hint{font-size:11px;color:var(--muted);font-weight:400;margin-left:4px}
+input,select{width:100%;border:1px solid #dce2eb;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none;transition:.18s}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(49,94,251,.11)}input[readonly]{background:#f7f8fa;color:#69758a}
+.input-wrap{position:relative}.prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#788398;font-size:13px}.input-wrap input{padding-left:37px}
+.section-label{grid-column:1/-1;margin:4px 0 -5px;padding-top:13px;border-top:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8490a3;font-weight:800}
+.toggle-row{display:flex;gap:7px;background:#f0f3f8;border-radius:10px;padding:4px}.toggle-row button{flex:1;border:0;background:transparent;border-radius:7px;padding:8px 5px;color:#68758a;font-size:12px;font-weight:700}.toggle-row button.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px #17203318}
+.results{position:sticky;top:18px}.result-hero{padding:23px;background:linear-gradient(135deg,#14213b,#243d70);color:#fff}.result-hero .small{color:#c4d0e8;font-size:12px}.big-price{font-size:clamp(31px,5vw,43px);font-weight:850;letter-spacing:-1.5px;margin:3px 0 14px;word-break:break-word}.hero-bottom{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff26;padding-top:14px}.hero-stat span{display:block;font-size:11px;color:#bdc9df}.hero-stat strong{font-size:15px}
+.breakdown{padding:20px 21px}.breakdown h3{font-size:13px;margin:0 0 13px}.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;color:#68758a;font-size:13px}.line strong{color:var(--ink);font-weight:700;text-align:right}.line.total{border-top:1px solid var(--line);margin-top:6px;padding-top:13px;color:var(--ink);font-weight:800}.line.total strong{font-size:16px}.profit-card{margin:0 21px 20px;padding:14px 15px;border-radius:12px;background:var(--greenbg);display:flex;justify-content:space-between;gap:12px;align-items:center}.profit-card span{font-size:12px;color:#36745e}.profit-card strong{font-size:18px;color:var(--green)}.actions{padding:0 21px 20px;display:flex;gap:9px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:750;font-size:13px}.btn.primary{background:var(--accent);color:#fff;flex:1}.btn.secondary{background:#f0f3f8;color:#3e4b60}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.note{font-size:11px;color:var(--muted);padding:0 21px 19px}.history{margin-top:20px}.history-body{padding:15px 20px}.history-empty{color:var(--muted);font-size:13px;margin:3px 0}.history-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.history-item:last-child{border:0}.history-item strong{display:block;font-size:13px}.history-item span{color:var(--muted)}
+.footer{text-align:center;color:#9aa4b4;font-size:11px;margin-top:24px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.results{position:static}.intro{align-items:flex-start;flex-direction:column}.currency{align-self:flex-start}}
+@media(max-width:520px){main{margin:22px auto;padding:0 13px 35px}.topbar{padding:13px 15px}.topnote{display:none}.fields{padding:17px 15px;gap:13px}.panel-head{padding:16px 15px}.breakdown{padding:17px 15px}.profit-card{margin:0 15px 17px}.actions{padding:0 15px 17px}.note{padding:0 15px 17px}.field.full-mobile{grid-column:1/-1}.big-price{font-size:34px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">₦</div> PricePilot</div>
+  <div class="topnote">Simple, smarter product pricing</div>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="eyebrow">Business toolkit</div><h1>Product pricing calculator</h1><p>Work out your costs, set a profitable price and understand your margins.</p></div>
+    <select class="currency" id="currency" aria-label="Currency">
+      <option value="NGN">₦ Nigerian Naira</option><option value="USD">$ US Dollar</option><option value="GBP">£ British Pound</option><option value="EUR">€ Euro</option><option value="GHS">GH₵ Ghanaian Cedi</option><option value="KES">KSh Kenyan Shilling</option>
+    </select>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>Enter your product details</h2><span class="step">STEP 1 OF 2</span></div>
+      <div class="fields">
+        <div class="field full"><label for="product">Product or service name</label><input id="product" type="text" placeholder="e.g. Classic T-shirt"></div>
+        <div class="field"><label for="cost">Purchase / production cost</label><div class="input-wrap"><span class="prefix symbol">₦</span><input id="cost" type="number" min="0" step="0.01" value="5000"></div></div>
+        <div class="field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" step="1" value="1"></div>
+        <div class="field"><label for="shipping">Shipping / delivery per unit</label><div class="input-wrap"><span class="prefix symbol">₦</span><input id="shipping" type="number" min="0" step="0.01" value="0"></div></div>
+        <div class="field"><label for="packaging">Packaging per unit</label><div class="input-wrap"><span class="prefix symbol">₦</span><input id="packaging" type="number" min="0" step="0.01" value="0"></div></div>
+        <div class="field"><label for="overhead">Other overhead per unit</label><div class="input-wrap"><span class="prefix symbol">₦</span><input id="overhead" type="number" min="0" step="0.01" value="0"></div></div>
+        <div class="field"><label for="tax">Sales tax (%) <span class="hint">optional</span></label><input id="tax" type="number" min="0" max="100" step="0.1" value="0"></div>
+        <div class="section-label">Set your pricing strategy</div>
+        <div class="field full">
+          <label>How do you want to calculate profit?</label>
+          <div class="toggle-row"><button type="button" class="active" id="marginMode">Profit margin</button><button type="button" id="markupMode">Markup on cost</button></div>
+        </div>
+        <div class="field"><label for="profitRate" id="rateLabel">Target profit margin (%)</label><input id="profitRate" type="number" min="0" max="500" step="0.5" value="30"></div>
+        <div class="field"><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" max="100" step="0.5" value="0"></div>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel results">
+        <div class="result-hero">
+          <div class="small">Recommended selling price · per unit</div>
+          <div class="big-price" id="unitPrice">₦7,142.86</div>
+          <div class="hero-bottom">
+            <div class="hero-stat"><span>Order total</span><strong id="orderTotal">₦7,142.86</strong></div>
+            <div class="hero-stat"><span>Profit per unit</span><strong id="heroProfit">₦2,142.86</strong></div>
+            <div class="hero-stat"><span>Actual margin</span><strong id="actualMargin">30.0%</strong></div>
+          </div>
+        </div>
+        <div class="breakdown">
+          <h3>Price breakdown</h3>
+          <div class="line"><span>Product cost per unit</span><strong id="baseCost">₦5,000.00</strong></div>
+          <div class="line"><span>Extra costs per unit</span><strong id="extraCost">₦0.00</strong></div>
+          <div class="line"><span>Total cost per unit</span><strong id="unitCost">₦5,000.00</strong></div>
+          <div class="line"><span>Profit before discount</span><strong id="profitBefore">₦2,142.86</strong></div>
+          <div class="line"><span>Discount per unit</span><strong id="discountValue">₦0.00</strong></div>
+          <div class="line"><span>Sales tax per unit</span><strong id="taxValue">₦0.00</strong></div>
+          <div class="line total"><span>Customer pays per unit</span><strong id="customerUnit">₦7,142.86</strong></div>
+          <div class="line total"><span>Total for quantity</span><strong id="customerTotal">₦7,142.86</strong></div>
+        </div>
+        <div class="profit-card"><div><span>Estimated profit after discount</span><br><strong id="netProfit">₦2,142.86</strong></div><span id="profitLabel">For this order</span></div>
+        <div class="actions"><button class="btn primary" id="saveBtn">Save calculation</button><button class="btn secondary" id="copyBtn">Copy summary</button></div>
+        <div class="note">Estimates assume the discount reduces the pre-tax selling price. Tax is added to the customer price and is not counted as business profit.</div>
+      </section>
+
+      <section class="panel history">
+        <div class="panel-head"><h2>Saved calculations</h2><button class="btn secondary" id="clearHistory" style="padding:7px 10px">Clear</button></div>
+        <div class="history-body" id="history"><p class="history-empty">Your saved calculations will appear here.</p></div>
+      </section>
+    </div>
+  </div>
+  <div class="footer">PricePilot · Your numbers stay in this browser on this device.</div>
+</main>
+<script>
+(() => {
+ const ids=['product','cost','quantity','shipping','packaging','overhead','tax','profitRate','discount'];
+ const $=id=>document.getElementById(id);
+ let mode='margin', latest={}, history=[];
+ const symbols={NGN:'₦',USD:'$',GBP:'£',EUR:'€',GHS:'GH₵',KES:'KSh'};
+ const num=id=>Math.max(0,Number($(id).value)||0);
+ const money=n=>symbols[$('currency').value]+(Number.isFinite(n)?n:0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+ const setText=(id,value)=>$(id).textContent=value;
+ function calculate(){
+   const cost=num('cost'),qty=Math.max(1,Math.floor(num('quantity'))),shipping=num('shipping'),packaging=num('packaging'),overhead=num('overhead');
+   const extra=shipping+packaging+overhead,unitCost=cost+extra,rate=Math.min(500,num('profitRate')),discount=Math.min(100,num('discount'))/100,tax=Math.min(100,num('tax'))/100;
+   let targetPrice=mode==='margin'?(rate>=100?unitCost*100000:unitCost/(1-rate/100)):unitCost*(1+rate/100);
+   if(rate===0)targetPrice=unitCost;
+   const profitBefore=targetPrice-unitCost,discountValue=targetPrice*discount,discounted=targetPrice-discountValue,taxValue=discounted*tax,customerUnit=discounted+taxValue;
+   const profitAfter=discounted-unitCost,actualMargin=customerUnit>0?profitAfter/discounted*100:0;
+   latest={name:$('product').value.trim()||'Untitled product',cost,qty,extra,unitCost,targetPrice,profitBefore,discountValue,taxValue,customerUnit,profitAfter,actualMargin,orderTotal:customerUnit*qty,mode,rate,discount:discount*100,tax:tax*100,currency:$('currency').value};
+   setText('unitPrice',money(customerUnit));setText('orderTotal',money(latest.orderTotal));setText('heroProfit',money(profitAfter));setText('actualMargin',actualMargin.toFixed(1)+'%');
+   setText('baseCost',money(cost));setText('extraCost',money(extra));setText('unitCost',money(unitCost));setText('profitBefore',money(profitBefore));setText('discountValue',money(discountValue));setText('taxValue',money(taxValue));setText('customerUnit',money(customerUnit));setText('customerTotal',money(latest.orderTotal));setText('netProfit',money(profitAfter*qty));setText('profitLabel','For '+qty+' unit'+(qty===1?'':'s'));
+ }
+ function summary(d=latest){return `PRICEPILOT PRICE SUMMARY\nProduct: ${d.name}\nQuantity: ${d.qty}\nCost per unit: ${money(d.unitCost)}\nPricing method: ${d.mode==='margin'?'Profit margin':'Markup'} (${d.rate}%)\nDiscount: ${d.discount}%\nTax: ${d.tax}%\nCustomer price per unit: ${money(d.customerUnit)}\nOrder total: ${money(d.orderTotal)}\nEstimated profit: ${money(d.profitAfter*d.qty)}`;}
+ ids.forEach(id=>$(id).addEventListener('input',calculate));
+ $('currency').addEventListener('change',()=>{document.querySelectorAll('.symbol').forEach(e=>e.textContent=symbols[$('currency').value]);calculate();renderHistory();});
+ function switchMode(next){mode=next;$('marginMode').classList.toggle('active',mode==='margin');$('markupMode').classList.toggle('active',mode==='markup');setText('rateLabel',mode==='margin'?'Target profit margin (%)':'Markup on cost (%)');calculate();}
+ $('marginMode').addEventListener('click',()=>switchMode('margin'));$('markupMode').addEventListener('click',()=>switchMode('markup'));
+ $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());$('copyBtn').textContent='Copied!';setTimeout(()=>$('copyBtn').textContent='Copy summary',1400);}catch(e){window.prompt('Copy your price summary:',summary());}});
+ function renderHistory(){const host=$('history');if(!history.length){host.innerHTML='<p class="history-empty">Your saved calculations will appear here.</p>';return;}host.innerHTML=history.map((d,i)=>`<div class="history-item"><div><strong>${escapeHtml(d.name)}</strong><span>${d.qty} unit(s) · ${new Date(d.savedAt).toLocaleString()}</span></div><strong>${money(d.orderTotal)}</strong></div>`).join('');}
+ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ $('saveBtn').addEventListener('click',()=>{history.unshift({...latest,savedAt:Date.now()});history=history.slice(0,8);try{localStorage.setItem('pricepilot-history',JSON.stringify(history));}catch(e){}renderHistory();$('saveBtn').textContent='Saved!';setTimeout(()=>$('saveBtn').textContent='Save calculation',1300);});
+ $('clearHistory').addEventListener('click',()=>{history=[];try{localStorage.removeItem('pricepilot-history');}catch(e){}renderHistory();});
+ try{history=JSON.parse(localStorage.getItem('pricepilot-history')||'[]');}catch(e){history=[];}
+ calculate();renderHistory();
+})();
+</script>
+</body>
+</html>
